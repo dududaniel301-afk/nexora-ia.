@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d10">
+  <title>NEXORA IA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="icon-btn back-btn" id="backBtn" aria-label="Voltar para tela inicial" title="Voltar">‹</button>
+      <div class="brand-mark">N</div>
+      <div class="brand-copy">
+        <strong>NEXORA</strong>
+        <small>PERSONAGEM IA</small>
+      </div>
+      <div class="top-spacer"></div>
+      <button class="icon-btn" id="topExportChatBtn" hidden aria-label="Exportar conversa" title="Exportar conversa">⇩</button>
+      <button class="icon-btn" id="topStatsBtn" aria-label="Estatísticas" title="Estatísticas">◔</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Ajustes" title="Ajustes">⚙</button>
+    </header>
+
+    <main>
+      <!-- TELA INICIAL / CONVERSAS / PERSONAGENS -->
+      <section class="screen" id="homeScreen">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" id="homeEyebrow">SEU UNIVERSO</span>
+            <h1 id="homeTitle">Início</h1>
+          </div>
+          <div class="header-actions">
+            <button class="secondary-btn compact-btn" id="importCharBtn" title="Importar personagem JSON">↓ Importar</button>
+            <button class="primary-btn" id="newBtn">＋ Criar</button>
+          </div>
+        </div>
+
+        <!-- Personagens Recentes (exibido na visão Início/Conversas) -->
+        <div id="recentSection" class="recent-section" hidden>
+          <div class="sub-heading">
+            <span>PERSONAGENS RECENTES</span>
+          </div>
+          <div id="recentList" class="recent-strip"></div>
+        </div>
+
+        <!-- Barra de Pesquisa e Filtros -->
+        <div class="filter-bar">
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="searchInput" placeholder="Pesquisar personagens, categorias ou histórias...">
+          </label>
+          <div class="category-pills" id="categoryPills"></div>
+        </div>
+
+        <!-- Lista Principal -->
+        <div id="chatList" class="chat-list"></div>
+
+        <!-- Estado Vazio -->
+        <div id="homeEmpty" class="empty-state" hidden>
+          <div class="empty-icon">✦</div>
+          <h2 id="emptyTitle">Seu universo começa aqui</h2>
+          <p id="emptyDesc">Crie um personagem com personalidade, história e cena inicial para começar.</p>
+          <button class="primary-btn" id="firstCreate">Criar personagem</button>
+        </div>
+      </section>
+
+      <!-- TELA DE CONVERSA (CHAT) -->
+      <section class="screen chat-screen" id="chatScreen" hidden>
+        <div class="chat-header">
+          <div id="chatAvatar" class="avatar">N</div>
+          <button class="person-title" id="profileBtn" title="Ver perfil e memória">
+            <strong id="chatTitle">Personagem</strong>
+            <small id="chatSub">Toque para perfil, galeria e memória</small>
+          </button>
+          <button class="icon-btn" id="groupBtn" hidden aria-label="Participantes" title="Gerenciar participantes">♧</button>
+          <button class="icon-btn" id="memoryQuickBtn" aria-label="Memória" title="Memória de longo prazo">◈</button>
+          <button class="icon-btn" id="editBtn" aria-label="Editar personagem" title="Editar personagem">⋯</button>
+        </div>
+
+        <div class="character-card" id="characterCard">
+          <div class="character-card-top">
+            <div>
+              <span id="cardName">Personagem</span>
+              <span id="cardModeBadge" class="mode-badge">Individual</span>
+            </div>
+            <span class="status-dot">●</span>
+          </div>
+          <div id="cardTagline" class="muted"></div>
+          <p id="cardDescription">Sua história começa com uma mensagem.</p>
+        </div>
+
+        <div id="messages" class="messages"></div>
+
+        <div id="continueBar" class="continue-bar" hidden>
+          <span>A resposta parece ter sido interrompida ou pode continuar.</span>
+          <button type="button" id="continueBtn" class="secondary-btn compact-btn">Continuar resposta ▸</button>
+        </div>
+
+        <form id="chatForm" class="composer">
+          <textarea id="messageInput" rows="1" placeholder="Escreva sua fala ou *ação*..." autocomplete="off"></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint">Use *asteriscos* para ações · Enter envia</span>
+            <div class="composer-btns">
+              <button id="regenLastBtn" class="icon-btn mini-icon-btn" type="button" title="Regenerar última resposta" aria-label="Regenerar última resposta">↻</button>
+              <button id="sendBtn" class="send-btn" type="submit" aria-label="Enviar">➤</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- TELA DE PERFIL DO PERSONAGEM & MEMÓRIA -->
+      <section class="screen" id="profileScreen" hidden>
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">PERSONAGEM</span>
+            <h1>Perfil & Universo</h1>
+          </div>
+          <div class="header-actions">
+            <button id="exportSingleCharBtn" class="secondary-btn compact-btn" title="Exportar personagem">↑ Exportar</button>
+            <button id="profileBack" class="icon-btn" aria-label="Fechar perfil">✕</button>
+          </div>
+        </div>
+
+        <div class="profile-hero">
+          <div id="profileAvatar" class="avatar big">N</div>
+          <div class="profile-hero-info">
+            <div class="profile-title-row">
+              <h2 id="profileName"></h2>
+              <button id="profileFavBtn" class="fav-toggle" title="Favoritar">☆</button>
+            </div>
+            <p id="profileTagline" class="muted"></p>
+            <div id="profileBadges" class="badge-row"></div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="details">Detalhes</button>
+          <button class="tab" data-tab="gallery">Galeria</button>
+          <button class="tab" data-tab="memory">Memória & Eventos</button>
+        </div>
+
+        <div id="profileDetails" class="details-panel"></div>
+
+        <div id="profileGallery" hidden class="details-panel">
+          <div class="gallery-header">
+            <p class="muted">Galeria de fotos do personagem. Toque em uma foto para definir como perfil.</p>
+            <label class="secondary-btn compact-btn file-label">＋ Adicionar foto
+              <input id="galleryUpload" type="file" accept="image/*" multiple>
+            </label>
+          </div>
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </div>
+
+        <div id="profileMemory" hidden class="memory-panel">
+          <div class="memory-block">
+            <label class="block-label">Informações fixadas (sempre lembradas pela IA)</label>
+            <div class="pin-input-row">
+              <input id="pinInput" placeholder="Ex: O usuário é irmão de Rina / Prometeram se encontrar no terraço">
+              <button type="button" id="addPinBtn" class="primary-btn compact-btn">Fixar</button>
+            </div>
+            <div id="pinnedList" class="pinned-list"></div>
+          </div>
+
+          <div class="memory-block">
+            <label class="block-label" for="memoryEditor">Resumo automático / Editor de memória de longo prazo</label>
+            <p class="muted small-note">Você pode editar livremente ou pedir para a IA resumir os acontecimentos da conversa.</p>
+            <textarea id="memoryEditor" rows="6" placeholder="Resumo dos relacionamentos, segredos e acontecimentos..."></textarea>
+            <div class="button-row">
+              <button type="button" id="refreshMemory" class="secondary-btn">Resumir com IA</button>
+              <button type="button" id="saveMemory" class="primary-btn">Salvar memória</button>
+            </div>
+          </div>
+
+          <div class="memory-block">
+            <label class="block-label">Histórico de acontecimentos importantes</label>
+            <div class="pin-input-row">
+              <input id="eventInput" placeholder="Registrar acontecimento manualmente...">
+              <button type="button" id="addEventBtn" class="secondary-btn compact-btn">Adicionar</button>
+            </div>
+            <div id="eventsList" class="events-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA DE ESTATÍSTICAS -->
+      <section class="screen" id="statsScreen" hidden>
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">ATIVIDADE</span>
+            <h1>Estatísticas</h1>
+          </div>
+          <button id="statsBack" class="icon-btn" aria-label="Voltar">✕</button>
+        </div>
+        <div id="statsGrid" class="stats-grid"></div>
+        <div class="setting-card">
+          <h3>Personagens mais utilizados</h3>
+          <div id="topCharsList" class="top-chars-list"></div>
+        </div>
+      </section>
+
+      <!-- TELA DE AJUSTES / CONFIGURAÇÕES -->
+      <section class="screen" id="settingsScreen" hidden>
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">PREFERÊNCIAS</span>
+            <h1>Ajustes</h1>
+          </div>
+          <button id="settingsBack" class="icon-btn" aria-label="Fechar ajustes">✕</button>
+        </div>
+
+        <div class="setting-card">
+          <h3>Aparência e Tema</h3>
+          <div class="segmented" id="themeSegmented">
+            <button type="button" data-theme="dark">Escuro</button>
+            <button type="button" data-theme="light">Claro</button>
+            <button type="button" data-theme="auto">Automático</button>
+          </div>
+
+          <h4 class="sub-setting-title">Cor de destaque</h4>
+          <div id="swatches" class="swatches"></div>
+
+          <h4 class="sub-setting-title">Papel de parede do chat</h4>
+          <div class="wallpaper-grid" id="wallpaperGrid"></div>
+          <div class="button-row" style="margin-top:10px">
+            <label class="secondary-btn compact-btn file-label">Imagem personalizada
+              <input id="wallpaperUpload" type="file" accept="image/*">
+            </label>
+            <button type="button" id="clearWallpaperBtn" class="text-btn">Remover imagem</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <h3>Personalização do Chat</h3>
+          <label class="setting-field">
+            <span>Seu nome exibido no chat</span>
+            <input id="userNameInput" maxlength="30" placeholder="Você">
+          </label>
+
+          <label class="setting-field">
+            <span>Tipo de fonte</span>
+            <select id="fontFamilySelect">
+              <option value="Inter, system-ui, sans-serif">Inter (Padrão moderno)</option>
+              <option value="'Georgia', 'Times New Roman', serif">Georgia (Literário / Livro)</option>
+              <option value="'Trebuchet MS', 'Segoe UI', sans-serif">Trebuchet (Suave)</option>
+              <option value="'Courier New', monospace">Monospace (Roteiro)</option>
+            </select>
+          </label>
+
+          <label class="setting-field">
+            <span>Estilo dos balões</span>
+            <select id="bubbleStyleSelect">
+              <option value="rounded">Arredondado moderno</option>
+              <option value="classic">Clássico compacto</option>
+              <option value="minimal">Minimalista (sem borda pesada)</option>
+              <option value="novel">Modo Romance / Novel (bloco limpo)</option>
+            </select>
+          </label>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span>Tamanho da fonte</span>
+              <strong id="fontSizeValue">15 px</strong>
+            </div>
+            <input id="fontSize" type="range" min="12" max="22" value="15">
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span>Espaçamento entre parágrafos e mensagens</span>
+              <strong id="spacingValue">14 px</strong>
+            </div>
+            <input id="paragraphSpacing" type="range" min="8" max="28" value="14">
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>Mostrar horários nas mensagens</span>
+              <input type="checkbox" id="showTimestamps" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Mostrar nomes acima das mensagens</span>
+              <input type="checkbox" id="showNames" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Rolagem automática ao receber resposta</span>
+              <input type="checkbox" id="autoScroll" checked>
+            </label>
+          </div>
+
+          <div class="preview-box" id="chatPreviewBox">
+            <span class="speaker">Evelyn</span>
+            <p><span class="message-action">Ela fechou o livro devagar e ergueu o olhar.</span></p>
+            <p>"Você chegou exatamente na hora que eu estava pensando nisso."</p>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <h3>Inteligência Artificial</h3>
+          <label class="setting-field">
+            <span>Tamanho preferido das respostas</span>
+            <select id="responseLengthSelect">
+              <option value="balanced">Equilibrado (Padrão)</option>
+              <option value="short">Respostas curtas e rápidas</option>
+              <option value="long">Respostas longas e detalhadas</option>
+            </select>
+          </label>
+          <label class="setting-field">
+            <span>Instruções personalizadas globais para a IA</span>
+            <textarea id="customInstructionsInput" rows="3" placeholder="Ex: Mantenha tom cinematográfico, descreva expressões faciais e evite clichês..."></textarea>
+          </label>
+        </div>
+
+        <div class="setting-card">
+          <h3>Seus dados e backups</h3>
+          <div class="button-row">
+            <button id="exportData" class="secondary-btn">Exportar backup completo</button>
+            <label class="secondary-btn file-label">Importar backup
+              <input id="importData" type="file" accept="application/json">
+            </label>
+          </div>
+          <input id="importCharFile" type="file" accept="application/json" hidden>
+        </div>
+
+        <p class="footer-note">NEXORA IA · Dados salvos localmente no navegador com proteção de API no servidor.</p>
+      </section>
+    </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR (VISÍVEL SOMENTE NA TELA INICIAL) -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button id="navChats" class="nav-item active" data-nav="chats">
+        <span>▣</span>
+        <b>Conversas</b>
+      </button>
+      <button id="navCharacters" class="nav-item" data-nav="characters">
+        <span>♙</span>
+        <b>Personagens</b>
+      </button>
+      <button id="navSettings" class="nav-item" data-nav="settings">
+        <span>⚙</span>
+        <b>Ajustes</b>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DE CRIAÇÃO / EDIÇÃO DE PERSONAGEM -->
+  <dialog id="characterDialog" class="modal">
+    <form id="characterForm" method="dialog">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">PERSONALIZE</span>
+          <h2 id="formTitle">Novo personagem</h2>
+        </div>
+        <button type="button" id="closeCharacter" class="icon-btn" aria-label="Fechar">✕</button>
+      </div>
+
+      <input id="charId" type="hidden">
+
+      <div class="photo-picker">
+        <div id="photoPreview" class="avatar big">?</div>
+        <div class="photo-picker-actions">
+          <label class="secondary-btn compact-btn file-label">Foto de perfil
+            <input id="charPhoto" type="file" accept="image/*">
+          </label>
+          <label class="secondary-btn compact-btn file-label">＋ Galeria
+            <input id="charGalleryInput" type="file" accept="image/*" multiple>
+          </label>
+          <button type="button" id="removePhoto" class="text-btn" hidden>Remover foto</button>
+        </div>
+      </div>
+      <div id="editorGalleryPreview" class="mini-gallery"></div>
+
+      <div class="form-grid-2">
+        <label>Nome *
+          <input id="charName" required maxlength="50" placeholder="Ex: Rina Saki">
+        </label>
+        <label>Categoria
+          <input id="charCategory" list="categorySuggestions" maxlength="30" placeholder="Ex: Romance, Anime, Fantasia">
+          <datalist id="categorySuggestions"></datalist>
+        </label>
+      </div>
+
+      <label>Descrição curta
+        <input id="charTagline" maxlength="140" placeholder="Uma frase marcante sobre o personagem">
+      </label>
+
+      <div class="form-grid-2">
+        <label>Tipo de conversa
+          <select id="charChatMode">
+            <option value="single">Personagem individual</option>
+            <option value="multi">Múltiplos personagens</option>
+          </select>
+        </label>
+        <div class="checkbox-stack">
+          <label class="inline-check">
+            <input type="checkbox" id="charFavorite">
+            <span>Marcar como favorito ★</span>
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" id="charPrivate">
+            <span>Personagem privado 🔒</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="multiCastSelectorBox" class="multi-cast-box" hidden>
+        <span class="block-label">Personagens participantes nesta história</span>
+        <div id="editorParticipantsList" class="participant-list compact-list"></div>
+      </div>
+
+      <label>Personalidade detalhada
+        <textarea id="charPersonality" rows="2" placeholder="Traços psicológicos, temperamento, virtudes e defeitos..."></textarea>
+      </label>
+
+      <label>Aparência personalizada
+        <textarea id="charAppearance" rows="2" placeholder="Rosto, cabelos, roupas, postura e detalhes marcantes..."></textarea>
+      </label>
+
+      <label>História e passado
+        <textarea id="charBackstory" rows="2" placeholder="Origem, memórias, traumas, objetivos e relações..."></textarea>
+      </label>
+
+      <label>Forma de falar
+        <textarea id="charSpeech" rows="2" placeholder="Gírias, tom de voz, formalidade, expressões típicas..."></textarea>
+      </label>
+
+      <label>Mensagem inicial personalizada (opcional)
+        <textarea id="charFirstMessage" rows="2" placeholder="Saudação direta do personagem se não houver cena inicial..."></textarea>
+      </label>
+
+      <label>Cena inicial automática (opcional — suporta narração, falas e múltiplos personagens)
+        <textarea id="charInitialScene" rows="4" placeholder="Ex: A sala de aula estava movimentada naquela manhã.&#10;Rina Saki: &quot;Ei, idiota. Tira essa mochila daí.&quot;"></textarea>
+      </label>
+
+      <label>Regras individuais de interpretação
+        <textarea id="charRules" rows="2" placeholder="Instruções específicas para este personagem..."></textarea>
+      </label>
+
+      <div class="button-row modal-actions">
+        <button type="button" id="deleteCharacter" class="danger-btn" hidden>Excluir</button>
+        <button type="submit" class="primary-btn">Salvar personagem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL DE PARTICIPANTES (MÚLTIPLOS PERSONAGENS) -->
+  <dialog id="groupDialog" class="modal compact">
+    <div class="modal-heading">
+      <h2>Personagens na Cena</h2>
+      <button id="closeGroup" class="icon-btn">✕</button>
+    </div>
+    <p class="muted small-note">Escolha quem entra ou sai da cena atual.</p>
+    <div id="participantList" class="participant-list"></div>
+    <button id="saveGroup" class="primary-btn full-btn">Aplicar na cena</button>
+  </dialog>
+
+  <!-- MODAL DE EDIÇÃO DE MENSAGEM -->
+  <dialog id="editMsgDialog" class="mo
